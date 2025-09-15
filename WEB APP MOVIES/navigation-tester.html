@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn:hover { background: #00c6ff; }
+        .btn-danger { background: #ff6b6b; }
+        .btn-success { background: #48ca3b; }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: rgba(0, 255, 0, 0.2); }
+        .error { background: rgba(255, 0, 0, 0.2); }
+        .info { background: rgba(0, 100, 255, 0.2); }
+        .code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Navigation Diagnostic Tool</h1>
+        <p>This tool helps diagnose why the account switcher page can't be accessed.</p>
+
+        <div class="test-section">
+            <h3>🔍 System Status Check</h3>
+            <div id="systemStatus"></div>
+            <button class="btn btn-success" onclick="checkSystemStatus()">Check System Status</button>
+        </div>
+
+        <div class="test-section">
+            <h3>📁 File Access Tests</h3>
+            <p>Test if each file can be accessed:</p>
+            <button class="btn" onclick="testFile('dashboard.html')">Test Dashboard</button>
+            <button class="btn" onclick="testFile('account-switcher.html')">Test Account Switcher</button>
+            <button class="btn" onclick="testFile('search-results.html')">Test Search Results</button>
+            <button class="btn" onclick="testFile('genre.html')">Test Genre Page</button>
+            <div id="fileTestResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 Direct Navigation Tests</h3>
+            <p>Try navigating directly to each page:</p>
+            <button class="btn" onclick="goToPage('dashboard.html')">Go to Dashboard</button>
+            <button class="btn" onclick="goToPage('account-switcher.html')">Go to Account Switcher</button>
+            <button class="btn" onclick="goToPage('search-results.html')">Go to Search Results</button>
+            <button class="btn" onclick="goToPage('genre.html')">Go to Genre</button>
+        </div>
+
+        <div class="test-section">
+            <h3>💾 LocalStorage Diagnostic</h3>
+            <div id="localStorageInfo"></div>
+            <button class="btn" onclick="checkLocalStorage()">Check LocalStorage</button>
+            <button class="btn btn-danger" onclick="clearTestData()">Clear Test Data</button>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Account Switcher Specific Tests</h3>
+            <div id="accountSwitcherTests"></div>
+            <button class="btn" onclick="testAccountSwitcherAccess()">Test Account Switcher Access</button>
+            <button class="btn" onclick="createTestAccount()">Create Test Account</button>
+            <button class="btn" onclick="simulateDashboardClick()">Simulate Dashboard Click</button>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Manual File Check</h3>
+            <div class="code">
+                Expected files in your project folder:
+                ├── index.html (login page)
+                ├── signup.html (registration page)  
+                ├── dashboard.html (main hub)
+                ├── account-switcher.html (account management) ← CHECK THIS FILE
+                ├── search-results.html (search functionality)
+                ├── genre.html (genre pages)
+                └── style.css (shared styles)
+            </div>
+            <p><strong>Common Issues:</strong></p>
+            <ul>
+                <li>File named incorrectly (e.g., "AccountSwitcher.html" instead of "account-switcher.html")</li>
+                <li>File not saved in same folder as other HTML files</li>
+                <li>File permissions issue (not readable)</li>
+                <li>Browser cache showing old error</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function addResult(containerId, message, type = 'info') {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = message;
+            container.appendChild(div);
+        }
+
+        function checkSystemStatus() {
+            const container = document.getElementById('systemStatus');
+            container.innerHTML = '';
+
+            // Check current URL
+            addResult('systemStatus', `Current URL: ${window.location.href}`, 'info');
+
+            // Check logged in user
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            if (loggedInUser) {
+                addResult('systemStatus', `✅ User logged in: ${loggedInUser}`, 'success');
+            } else {
+                addResult('systemStatus', `❌ No user logged in`, 'error');
+            }
+
+            // Check browser support
+            if (typeof Storage !== "undefined") {
+                addResult('systemStatus', `✅ localStorage supported`, 'success');
+            } else {
+                addResult('systemStatus', `❌ localStorage not supported`, 'error');
+            }
+
+            // Check if running from file:// vs http://
+            if (window.location.protocol === 'file:') {
+                addResult('systemStatus', `⚠️ Running from file:// - some features may be limited`, 'error');
+            } else {
+                addResult('systemStatus', `✅ Running from web server`, 'success');
+            }
+        }
+
+        function testFile(filename) {
+            const container = document.getElementById('fileTestResults');
+            
+            // Create test link
+            const testLink = document.createElement('a');
+            testLink.href = filename;
+            testLink.style.display = 'none';
+            document.body.appendChild(testLink);
+
+            try {
+                // Try to create URL
+                const url = new URL(filename, window.location.href);
+                addResult('fileTestResults', `Testing: ${filename} → ${url.href}`, 'info');
+                
+                // Try fetch if available
+                if (typeof fetch !== 'undefined') {
+                    fetch(filename, {method: 'HEAD'})
+                        .then(response => {
+                            if (response.ok) {
+                                addResult('fileTestResults', `✅ ${filename} - File exists and accessible`, 'success');
+                            } else {
+                                addResult('fileTestResults', `❌ ${filename} - HTTP ${response.status}: ${response.statusText}`, 'error');
+                            }
+                        })
+                        .catch(error => {
+                            addResult('fileTestResults', `❌ ${filename} - Network error: ${error.message}`, 'error');
+                        });
+                } else {
+                    addResult('fileTestResults', `⚠️ ${filename} - Fetch not available, click "Go to" buttons to test`, 'info');
+                }
+            } catch (error) {
+                addResult('fileTestResults', `❌ ${filename} - URL error: ${error.message}`, 'error');
+            }
+
+            document.body.removeChild(testLink);
+        }
+
+        function goToPage(filename) {
+            try {
+                console.log(`Attempting to navigate to: ${filename}`);
+                window.location.href = filename;
+            } catch (error) {
+                alert(`Failed to navigate to ${filename}: ${error.message}`);
+            }
+        }
+
+        function checkLocalStorage() {
+            const container = document.getElementById('localStorageInfo');
+            container.innerHTML = '';
+
+            addResult('localStorageInfo', `localStorage items: ${localStorage.length}`, 'info');
+
+            // List all items
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                const shortValue = value.length > 50 ? value.substring(0, 50) + '...' : value;
+                addResult('localStorageInfo', `${key}: ${shortValue}`, 'info');
+            }
+
+            // Check specific items
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            const searchQuery = localStorage.getItem("searchQuery");
+            const selectedGenre = localStorage.getItem("selectedGenre");
+
+            addResult('localStorageInfo', `Logged in user: ${loggedInUser || 'None'}`, loggedInUser ? 'success' : 'error');
+            addResult('localStorageInfo', `Search query: ${searchQuery || 'None'}`, 'info');
+            addResult('localStorageInfo', `Selected genre: ${selectedGenre || 'None'}`, 'info');
+        }
+
+        function clearTestData() {
+            localStorage.removeItem("searchQuery");
+            localStorage.removeItem("selectedGenre");
+            localStorage.removeItem("selectedMovie");
+            localStorage.removeItem("switchingAccounts");
+            addResult('localStorageInfo', '✅ Test data cleared', 'success');
+        }
+
+        function testAccountSwitcherAccess() {
+            const container = document.getElementById('accountSwitcherTests');
+            container.innerHTML = '';
+
+            // Test the exact function call from dashboard
+            try {
+                addResult('accountSwitcherTests', 'Testing account switcher access...', 'info');
+                
+                // Simulate what dashboard.html does
+                const testUrl = 'account-switcher.html';
+                addResult('accountSwitcherTests', `Testing URL: ${testUrl}`, 'info');
+                
+                // Check if file exists by trying to navigate
+                setTimeout(() => {
+                    window.location.href = testUrl;
+                }, 2000);
+                
+                addResult('accountSwitcherTests', 'Navigation attempt in 2 seconds...', 'info');
+                
+            } catch (error) {
+                addResult('accountSwitcherTests', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function createTestAccount() {
+            // Create a test account
+            const testUser = {
+                name: "Test User",
+                mobile: "1234567890",
+                password: "testpass"
+            };
+            
+            localStorage.setItem("test@example.com", JSON.stringify(testUser));
+            localStorage.setItem("loggedInUser", "test@example.com");
+            
+            addResult('accountSwitcherTests', '✅ Test account created: test@example.com', 'success');
+        }
+
+        function simulateDashboardClick() {
+            addResult('accountSwitcherTests', 'Simulating dashboard logout button click...', 'info');
+            
+            // This simulates the exact call from dashboard
+            try {
+                window.location.href = "account-switcher.html";
+            } catch (error) {
+                addResult('accountSwitcherTests', `❌ Simulation failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run system status on load
+        window.onload = function() {
+            checkSystemStatus();
+            checkLocalStorage();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            min-height: 100vh;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .test-button {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .test-button:hover {
+            background: #00c6ff;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: rgba(0, 255, 0, 0.2); }
+        .error { background: rgba(255, 0, 0, 0.2); }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 Connection Test Page</h1>
+        <p>Use this page to test all file connections before integrating the new features.</p>
+        
+        <h3>📁 File Connection Tests:</h3>
+        
+        <button class="test-button" onclick="testDashboard()">Test Dashboard</button>
+        <button class="test-button" onclick="testSearch()">Test Search Results</button>
+        <button class="test-button" onclick="testAccountSwitcher()">Test Account Switcher</button>
+        <button class="test-button" onclick="testGenre()">Test Genre Page</button>
+        
+        <div id="testResults"></div>
+        
+        <h3>🛠️ Setup Instructions:</h3>
+        <ol>
+            <li><strong>Save these files in the same folder as your existing files:</strong>
+                <ul>
+                    <li>Save the updated dashboard as <code>dashboard.html</code> (replace existing)</li>
+                    <li>Save search page as <code>search-results.html</code></li>
+                    <li>Save account switcher as <code>account-switcher.html</code></li>
+                    <li>Keep your existing <code>genre.html</code></li>
+                </ul>
+            </li>
+            <li><strong>Fix the signup.html redirect:</strong>
+                <br>Change line 32: <code>window.location.href = "index.html";</code>
+            </li>
+            <li><strong>Test the connections using the buttons above</strong></li>
+        </ol>
+        
+        <h3>🔄 Updated User Flow:</h3>
+        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin: 20px 0;">
+            <strong>signup.html</strong> → <strong>index.html</strong> → <strong>dashboard.html</strong><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;↓ (search) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ (account)<br>
+            <strong>search-results.html</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>account-switcher.html</strong><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;↓ (genre selected) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ (switch account)<br>
+            <strong>genre.html</strong> ←←←←←←←← <strong>dashboard.html</strong>
+        </div>
+        
+        <button class="test-button" onclick="goToDashboard()">🎬 Go to Dashboard</button>
+        <button class="test-button" onclick="goToLogin()">🔐 Go to Login</button>
+    </div>
+
+    <script>
+        function addStatus(message, isSuccess = true) {
+            const results = document.getElementById('testResults');
+            const status = document.createElement('div');
+            status.className = 'status ' + (isSuccess ? 'success' : 'error');
+            status.textContent = (isSuccess ? '✅ ' : '❌ ') + message;
+            results.appendChild(status);
+        }
+
+        function testDashboard() {
+            try {
+                // Test if we can access dashboard
+                window.location.href = "dashboard.html";
+            } catch (e) {
+                addStatus("Dashboard test failed: " + e.message, false);
+            }
+        }
+
+        function testSearch() {
+            try {
+                localStorage.setItem("searchQuery", "test");
+                window.location.href = "search-results.html";
+            } catch (e) {
+                addStatus("Search results test failed: " + e.message, false);
+            }
+        }
+
+        function testAccountSwitcher() {
+            try {
+                window.location.href = "account-switcher.html";
+            } catch (e) {
+                addStatus("Account switcher test failed: " + e.message, false);
+            }
+        }
+
+        function testGenre() {
+            try {
+                localStorage.setItem("selectedGenre", "horror");
+                window.location.href = "genre.html";
+            } catch (e) {
+                addStatus("Genre test failed: " + e.message, false);
+            }
+        }
+
+        function goToDashboard() {
+            window.location.href = "dashboard.html";
+        }
+
+        function goToLogin() {
+            window.location.href = "index.html";
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            addStatus("Connection test page loaded successfully");
+            
+            // Check if user is logged in
+            let loggedInUser = localStorage.getItem("loggedInUser");
+            if (loggedInUser) {
+                addStatus("User logged in: " + loggedInUser);
+            } else {
+                addStatus("No user logged in - create account first", false);
+            }
+        };
+    </script>
+</body>
+</html>

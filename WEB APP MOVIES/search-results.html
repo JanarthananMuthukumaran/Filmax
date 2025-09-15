@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .search-info {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .search-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .search-query {
+            font-size: 36px;
+            font-weight: 300;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .results-count {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(15px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .result-card:hover::before {
+            left: 100%;
+        }
+
+        .result-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .result-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .result-type {
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .result-description {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .no-results-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .no-results-text {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .search-suggestions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .suggestion-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .suggestion-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .suggestion-tag {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-tag:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+
+            .search-query {
+                font-size: 28px;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="dashboard.html" class="back-btn">
+            <span>←</span>
+            <span>Back to Dashboard</span>
+        </a>
+        <div class="search-info" id="userInfo">Search Results</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="search-header">
+            <h1 class="search-query" id="searchQuery">Search Results</h1>
+            <p class="results-count" id="resultsCount">Found results for your search</p>
+        </div>
+
+        <!-- Results will be populated here -->
+        <div class="results-grid" id="resultsContainer">
+            <!-- Results populated by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Get search query from localStorage or URL
+        let searchQuery = localStorage.getItem("searchQuery") || "movies";
+        let loggedInEmail = localStorage.getItem("loggedInUser");
+
+        // Mock data for different searches
+        const searchDatabase = {
+            "horror": [
+                { title: "The Conjuring", type: "Movie", icon: "🎭", description: "Supernatural horror film about paranormal investigators." },
+                { title: "Hereditary", type: "Movie", icon: "👻", description: "Psychological horror about family secrets and tragedy." },
+                { title: "A Quiet Place", type: "Movie", icon: "🔇", description: "Post-apocalyptic horror with deadly creatures." },
+                { title: "Horror Collection", type: "Genre", icon: "🎬", description: "Complete collection of spine-chilling horror movies." }
+            ],
+            "drama": [
+                { title: "The Shawshank Redemption", type: "Movie", icon: "🎭", description: "Drama about hope and friendship in prison." },
+                { title: "Forrest Gump", type: "Movie", icon: "🏃", description: "Life story of an extraordinary ordinary man." },
+                { title: "The Godfather", type: "Movie", icon: "👔", description: "Epic crime drama about a powerful family." },
+                { title: "Drama Collection", type: "Genre", icon: "🎬", description: "Compelling stories that explore human emotions." }
+            ],
+            "romantic": [
+                { title: "Titanic", type: "Movie", icon: "🚢", description: "Epic romance set on the ill-fated ship." },
+                { title: "The Notebook", type: "Movie", icon: "💕", description: "A beautiful love story that spans decades." },
+                { title: "La La Land", type: "Movie", icon: "🌟", description: "Musical romance about dreams and love." },
+                { title: "Romance Collection", type: "Genre", icon: "❤️", description: "Heartwarming stories of love and relationships." }
+            ],
+            "feelgood": [
+                { title: "The Pursuit of Happyness", type: "Movie", icon: "😊", description: "Inspiring story of perseverance and hope." },
+                { title: "Inside Out", type: "Movie", icon: "🌈", description: "Animated film about emotions and growing up." },
+                { title: "The Secret Life of Walter Mitty", type: "Movie", icon: "🌍", description: "Adventure about finding yourself." },
+                { title: "Feel Good Collection", type: "Genre", icon: "✨", description: "Uplifting movies to brighten your day." }
+            ]
+        };
+
+        // Initialize page
+        function initializePage() {
+            // Set user info
+            if (loggedInEmail) {
+                let userData = JSON.parse(localStorage.getItem(loggedInEmail));
+                if (userData && userData.name) {
+                    document.getElementById("userInfo").textContent = `${userData.name}'s Search`;
+                }
+            }
+
+            // Set search query
+            document.getElementById("searchQuery").textContent = `"${searchQuery}"`;
+
+            // Perform search
+            performSearch(searchQuery);
+        }
+
+        function performSearch(query) {
+            const resultsContainer = document.getElementById("resultsContainer");
+            const resultsCount = document.getElementById("resultsCount");
+            
+            let results = [];
+            query = query.toLowerCase();
+
+            // Search in database
+            for (let category in searchDatabase) {
+                if (category.includes(query) || query.includes(category)) {
+                    results = results.concat(searchDatabase[category]);
+                } else {
+                    // Search in individual movies
+                    searchDatabase[category].forEach(item => {
+                        if (item.title.toLowerCase().includes(query) || 
+                            item.description.toLowerCase().includes(query)) {
+                            results.push(item);
+                        }
+                    });
+                }
+            }
+
+            // Remove duplicates
+            results = results.filter((item, index, self) => 
+                index === self.findIndex(t => t.title === item.title)
+            );
+
+            if (results.length > 0) {
+                resultsCount.textContent = `Found ${results.length} result(s) for "${query}"`;
+                
+                resultsContainer.innerHTML = results.map(result => `
+                    <div class="result-card" onclick="openResult('${result.title}', '${result.type}')">
+                        <span class="result-icon">${result.icon}</span>
+                        <div class="result-type">${result.type}</div>
+                        <div class="result-title">${result.title}</div>
+                        <div class="result-description">${result.description}</div>
+                    </div>
+                `).join('');
+            } else {
+                showNoResults(query);
+            }
+        }
+
+        function showNoResults(query) {
+            const resultsContainer = document.getElementById("resultsContainer");
+            const resultsCount = document.getElementById("resultsCount");
+            
+            resultsCount.textContent = `No results found for "${query}"`;
+            
+            resultsContainer.innerHTML = `
+                <div class="no-results">
+                    <div class="no-results-icon">🔍</div>
+                    <div class="no-results-text">No results found</div>
+                    <div class="search-suggestions">
+                        <div class="suggestion-title">Try searching for:</div>
+                        <div class="suggestion-tags">
+                            <span class="suggestion-tag" onclick="newSearch('horror')">Horror</span>
+                            <span class="suggestion-tag" onclick="newSearch('drama')">Drama</span>
+                            <span class="suggestion-tag" onclick="newSearch('romantic')">Romance</span>
+                            <span class="suggestion-tag" onclick="newSearch('feelgood')">Feel Good</span>
+                            <span class="suggestion-tag" onclick="newSearch('action')">Action</span>
+                            <span class="suggestion-tag" onclick="newSearch('comedy')">Comedy</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openResult(title, type) {
+            if (type === "Genre") {
+                // If it's a genre, go to genre page
+                let genreName = title.toLowerCase().replace(" collection", "");
+                localStorage.setItem("selectedGenre", genreName);
+                window.location.href = "genre.html";
+            } else {
+                // If it's a movie, show alert for now (movie details page optional)
+                alert("Movie: " + title + "\n\nThis would open the movie details page.\nFor now, showing this information.");
+                // Uncomment next lines when movie-details.html is ready:
+                // localStorage.setItem("selectedMovie", title);
+                // window.location.href = "movie-details.html";
+            }
+        }
+
+        function newSearch(query) {
+            localStorage.setItem("searchQuery", query);
+            location.reload();
+        }
+
+        // Initialize when page loads
+        initializePage();
+    </script>
+</body>
+</html>

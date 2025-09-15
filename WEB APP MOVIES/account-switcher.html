@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Switcher</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .switcher-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .debug-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        .title {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+        }
+
+        .current-user {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 15px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .user-email {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 8px;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .other-accounts {
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .account-item {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .account-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .account-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #764ba2, #667eea);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .account-info {
+            flex: 1;
+        }
+
+        .account-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .account-email {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+        }
+
+        .close-btn:hover {
+            color: white;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="switcher-container">
+        <button class="close-btn" onclick="goBack()">&times;</button>
+        
+        <!-- Debug Info -->
+        <div class="debug-info" id="debugInfo">
+            <strong>Debug Info:</strong><br>
+            Page loaded: <span id="loadTime"></span><br>
+            Current URL: <span id="currentUrl"></span><br>
+            Logged in user: <span id="debugUser"></span><br>
+            Total accounts found: <span id="accountCount"></span>
+        </div>
+
+        <h1 class="title">Switch Account</h1>
+        <p class="subtitle">Choose an account to continue with</p>
+
+        <!-- Current Account -->
+        <div class="current-user">
+            <div class="user-avatar" id="currentAvatar">?</div>
+            <div class="user-name" id="currentName">Loading...</div>
+            <div class="user-email" id="currentEmail">Loading...</div>
+        </div>
+
+        <!-- Other Accounts -->
+        <div class="other-accounts">
+            <h3 style="margin-bottom: 10px;">Other Accounts:</h3>
+            <div id="accountsList">
+                <p style="color: rgba(255,255,255,0.6); font-style: italic;">Loading accounts...</p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="margin-top: 20px;">
+            <button class="btn btn-primary" onclick="addNewAccount()">
+                ➕ Add New Account
+            </button>
+            <br>
+            <button class="btn btn-secondary" onclick="goBack()">
+                ← Back to Dashboard  
+            </button>
+            <br>
+            <button class="btn btn-danger" onclick="confirmLogout()">
+                🚪 Complete Logout
+            </button>
+        </div>
+    </div>
+
+    <script>
+        console.log("Account switcher script starting...");
+
+        // Debug variables
+        let currentUser = localStorage.getItem("loggedInUser");
+        let allAccounts = [];
+        let loadTime = new Date().toLocaleTimeString();
+
+        // Initialize debug info immediately
+        document.getElementById("loadTime").textContent = loadTime;
+        document.getElementById("currentUrl").textContent = window.location.href;
+        document.getElementById("debugUser").textContent = currentUser || "None";
+
+        function initializePage() {
+            console.log("Initializing account switcher page...");
+            console.log("Current user from localStorage:", currentUser);
+
+            // Update debug info
+            document.getElementById("debugUser").textContent = currentUser || "None";
+
+            if (currentUser) {
+                loadCurrentUser();
+                loadOtherAccounts();
+            } else {
+                showNoUserLoggedIn();
+            }
+        }
+
+        function loadCurrentUser() {
+            console.log("Loading current user:", currentUser);
+            
+            try {
+                let userData = localStorage.getItem(currentUser);
+                console.log("User data:", userData);
+                
+                if (userData) {
+                    let user = JSON.parse(userData);
+                    document.getElementById("currentName").textContent = user.name || "Unknown";
+                    document.getElementById("currentEmail").textContent = currentUser;
+                    document.getElementById("currentAvatar").textContent = 
+                        (user.name || "U").charAt(0).toUpperCase();
+                } else {
+                    console.error("No user data found for:", currentUser);
+                    showUserDataError();
+                }
+            } catch (error) {
+                console.error("Error loading current user:", error);
+                showUserDataError();
+            }
+        }
+
+        function loadOtherAccounts() {
+            console.log("Loading other accounts...");
+            allAccounts = [];
+            
+            // Scan localStorage for accounts
+            for (let i = 0; i < localStorage.length; i++) {
+                let key = localStorage.key(i);
+                console.log("Checking key:", key);
+                
+                if (key && key.includes('@') && key !== currentUser) {
+                    try {
+                        let userData = localStorage.getItem(key);
+                        let user = JSON.parse(userData);
+                        
+                        if (user && user.name && user.password) {
+                            allAccounts.push({
+                                email: key,
+                                name: user.name,
+                                mobile: user.mobile || "N/A"
+                            });
+                            console.log("Found account:", key);
+                        }
+                    } catch (error) {
+                        console.warn("Invalid account data for key:", key);
+                    }
+                }
+            }
+
+            console.log("Total other accounts found:", allAccounts.length);
+            document.getElementById("accountCount").textContent = allAccounts.length;
+            displayOtherAccounts();
+        }
+
+        function displayOtherAccounts() {
+            const accountsList = document.getElementById("accountsList");
+            
+            if (allAccounts.length === 0) {
+                accountsList.innerHTML = `
+                    <p style="color: rgba(255,255,255,0.6); font-style: italic; text-align: center;">
+                        No other accounts found.<br>
+                        <small>Create a new account to enable switching.</small>
+                    </p>
+                `;
+                return;
+            }
+
+            accountsList.innerHTML = allAccounts.map(account => `
+                <div class="account-item" onclick="switchToAccount('${account.email}')">
+                    <div class="account-avatar">${account.name.charAt(0).toUpperCase()}</div>
+                    <div class="account-info">
+                        <div class="account-name">${account.name}</div>
+                        <div class="account-email">${account.email}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchToAccount(email) {
+            console.log("Switching to account:", email);
+            
+            if (confirm(`Switch to account: ${email}?`)) {
+                localStorage.setItem("loggedInUser", email);
+                console.log("Account switched, redirecting to dashboard...");
+                window.location.href = "dashboard.html";
+            }
+        }
+
+        function addNewAccount() {
+            console.log("Redirecting to signup for new account...");
+            localStorage.setItem("switchingAccounts", "true");
+            window.location.href = "signup.html";
+        }
+
+        function confirmLogout() {
+            if (confirm("Are you sure you want to sign out completely? This will log you out of all accounts.")) {
+                console.log("Complete logout confirmed");
+                localStorage.removeItem("loggedInUser");
+                localStorage.removeItem("selectedGenre");
+                localStorage.removeItem("searchQuery");
+                localStorage.removeItem("selectedMovie");
+                localStorage.removeItem("switchingAccounts");
+                window.location.href = "index.html";
+            }
+        }
+
+        function goBack() {
+            console.log("Going back to dashboard...");
+            window.location.href = "dashboard.html";
+        }
+
+        function showNoUserLoggedIn() {
+            document.getElementById("currentName").textContent = "No User Logged In";
+            document.getElementById("currentEmail").textContent = "Please login first";
+            document.getElementById("currentAvatar").textContent = "?";
+            
+            document.getElementById("accountsList").innerHTML = `
+                <p style="color: rgba(255,255,255,0.8); text-align: center;">
+                    <strong>No user is currently logged in.</strong><br>
+                    <small>Please go back and login first.</small>
+                </p>
+            `;
+        }
+
+        function showUserDataError() {
+            document.getElementById("currentName").textContent = "Error Loading User";
+            document.getElementById("currentEmail").textContent = "Data corruption detected";
+            document.getElementById("currentAvatar").textContent = "!";
+        }
+
+        // Initialize when page loads
+        console.log("DOM loaded, initializing...");
+        initializePage();
+
+        // Additional debugging
+        console.log("localStorage contents:");
+        for (let i = 0; i < localStorage.length; i++) {
+            let key = localStorage.key(i);
+            console.log(`${key}: ${localStorage.getItem(key)}`);
+        }
+    </script>
+</body>
+</html>
